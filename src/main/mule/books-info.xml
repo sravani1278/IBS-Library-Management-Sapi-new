@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	
+	
+	<flow name="createbookFlow" doc:id="bdd98765-6b52-4f9b-b0ac-82ebbd71a525" >
+		<ee:transform doc:name="prepare book payload" doc:id="44e43c0b-44d8-442f-9d5d-8f5c42876aeb" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	bookTitle: payload.title,
+	Author: payload.author,
+	libraryCode: payload.libraryCode,
+	category: payload.category,
+	readtimeinHrs: payload.readtimeinHrs,
+	rentalPrice: payload.rentalPrice,
+	rating: payload.rating,
+	bestSeller: payload.bestSeller
+	
+	
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<db:insert doc:name="Insert a new book" doc:id="3fc177eb-41f2-4841-8e5a-260c8dfc03e1" config-ref="Database_Config" autoGenerateKeys="true">
+			<db:sql ><![CDATA[insert into booksinfo(libraryCode, bookTitle, Author, category, readtimeinHrs, rentalPrice, rating, bestSeller)
+ values(:libraryCode,
+ :bookTitle,
+ :Author,
+ :category,
+ :readtimeinHrs,
+ :rentalPrice,
+ :rating,
+ :bestSeller)]]></db:sql>
+			<db:input-parameters ><![CDATA[#[payload]]]></db:input-parameters>
+			<db:auto-generated-keys-column-indexes >
+				<db:auto-generated-keys-column-index value="1" />
+			</db:auto-generated-keys-column-indexes>
+			<db:auto-generated-keys-column-names >
+				<db:auto-generated-keys-column-name value="bookCode" />
+			</db:auto-generated-keys-column-names>
+		
+</db:insert>
+		<ee:transform doc:name="Transform Message" doc:id="44ad3d5f-db2f-48e2-b24b-12e6339ef3ae" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message": "book added successfully",
+	"bookCode": payload.generatedKeys.GENERATED_KEY
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="Getbooks-infobyqueryFlow" doc:id="66eb5f44-7b76-453e-bf15-f3eb371cde39" >
+		<ee:transform doc:name="Transform Message" doc:id="7e22e309-3524-4c27-aa23-cba1f703ea68" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="ratingvar" ><![CDATA[attributes.queryParams.rating]]></ee:set-variable>
+				<ee:set-variable variableName="libraryCodevar" ><![CDATA[attributes.queryParams.libraryCode]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<db:select doc:name="Select" doc:id="ca3f723e-ecab-484c-a66d-55a2e4a0b3a1" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from booksinfo where rating= :rating and libraryCode= :libraryCode]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	"rating": vars.ratingvar,
+	"libraryCode": vars.libraryCodevar
+}]]]></db:input-parameters>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="1554d632-a43f-4269-ad77-3afd3cd882a2" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	
+	
+</mule>

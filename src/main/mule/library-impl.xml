@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	
+	
+	<flow name="getLibrariesFlow" doc:id="1095c5ee-96c2-403c-b6b9-ad7b84fbe53d" >
+		<db:select doc:name="get libraries" doc:id="df4673fb-304b-43e9-9d58-1f5932c2f80a" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from librarydetails]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="set response of list libraries" doc:id="2d66abb6-a04b-4dd2-a4a9-e9d8781347f4" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="Listlibrariesvar" ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<set-payload value="#[vars.Listlibrariesvar]" doc:name="Set Payload" doc:id="52db411d-fd26-4206-a7ce-659d072782ee" />
+	</flow>
+	<flow name="GetLibrariesByID" doc:id="f5e02fb5-8899-41ae-bae1-b7fa8e6d2684" >
+		<db:select doc:name="gey libraries by library code" doc:id="1ead011e-f377-49d4-822a-a6166e35e71e" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from librarydetails where libraryCode= :ID]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	"ID": vars.'libraryID'
+}]]]></db:input-parameters>
+		</db:select>
+		<ee:transform doc:name="get libraries by id response" doc:id="142d4a2e-6612-4aa3-8633-d4ceec6220d0" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	
+</mule>

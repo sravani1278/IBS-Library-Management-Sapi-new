@@ -1,0 +1,14 @@
+#%RAML 1.0 Trait
+ queryParameters:
+      rating:
+        required: true
+        enum: ["1","2","3","4","5"]
+        example: "4"
+      
+      libraryCode:
+        required: true
+        type: string
+        minLength: 6
+        maxLength: 10
+        example:
+          "IBS112"

@@ -1,0 +1,92 @@
+#%RAML 1.0
+title: Ibs-Libraray-Management-Sapi
+version: 1.0
+baseUri: http://localhost:8081/ibs
+mediaType: 
+- application/json
+protocols:
+  - HTTP
+traits:
+  headerdetail: !include exchange_modules/407a0d40-e186-43e8-904e-d99f5bc70261/ibs-common-headers/1.0.0/ibs-common-headers.raml
+  queryParams: !include /exchange_modules/407a0d40-e186-43e8-904e-d99f5bc70261/ibs-queryparams/1.0.1/ibs-queryparams-books-by-rating.raml
+types:
+  404-error: !include /exchange_modules/407a0d40-e186-43e8-904e-d99f5bc70261/ibs-404-common-datatype/1.0.0/ibs-404-common-datatype.raml
+  get-libraries: !include /exchange_modules/407a0d40-e186-43e8-904e-d99f5bc70261/get-libraries-datatype/1.0.0/get-libraries-datatype.raml
+  201-created: !include /exchange_modules/407a0d40-e186-43e8-904e-d99f5bc70261/ibs-201-common-datatype/1.0.0/ibs-201-common-datatype.raml
+  create-book-datatype: !include /exchange_modules/407a0d40-e186-43e8-904e-d99f5bc70261/ibs-create-book-request-datatype/1.0.0/ibs-create-book-request-datatype.raml
+  get-library-id: !include /exchange_modules/407a0d40-e186-43e8-904e-d99f5bc70261/ibs-get-library-by-id-datatype/1.0.0/ibs-get-library-by-id-datatype.raml
+/Libraries:
+  get:
+    is:
+      - headerdetail
+    responses:
+      200:
+        body:
+          application/json:
+            type: get-libraries
+            example:
+              {
+                "libraryCode": "IBS212",
+                 "libraryBranch": "Hyderabad"
+              }
+      404:
+        body:
+          application/json:
+            type: 404-error
+  /{libraryID}:
+    get:
+      is:
+        - headerdetail
+     
+      responses:
+        200:
+          description: "Success Response"
+          body:
+            application/json:
+              type: get-library-id
+             
+        404:
+          description: "Bad request"
+          body:
+            application/json:
+              type:  404-error
+/books:
+  post:
+    description: "To add new book"
+    is:
+      - headerdetail
+    body:
+      application/json:
+        type: create-book-datatype
+        
+    responses:
+      201:
+        description: "Success Response of book added successfully"
+        body:
+          application/json:
+            type: 201-created
+            
+      404:
+        description: "Bad request"
+        body:
+          application/json:
+            type:  404-error
+  get:
+    description: To get book details based on query parameter rating
+    is:
+      - headerdetail
+      - queryParams
+    responses:
+      200:
+        description: Success response - got the book by query parameter
+        body:
+          application/json:
+            type: object
+            example: !include examples/get-book-info-basedon-rating.json
+      404:
+        description: "Bad request"
+        body:
+          application/json:
+            type:  404-error
+            
+             
